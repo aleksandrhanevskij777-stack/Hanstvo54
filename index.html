@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="author" content="Ханство 54">
+  <meta name="copyright" content="© 2026 Ханство 54. Все права защищены.">
+  <title>Ханство 54</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: sans-serif;
+      background: #0f172a; color: #e2e8f0; min-height: 100vh; padding: 16px;
+    }
+    h1 { font-size: 22px; text-align: center; margin: 8px 0 16px; }
+    .add { display: flex; gap: 8px; margin-bottom: 16px; }
+    .add input {
+      flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 16px;
+      background: #1e293b; color: #e2e8f0; outline: none;
+    }
+    .add button {
+      padding: 12px 18px; border-radius: 12px; border: none; font-size: 16px;
+      background: #4f46e5; color: #fff; font-weight: 600;
+    }
+    .habit {
+      background: #1e293b; border-radius: 16px; padding: 14px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .habit-head { display: flex; justify-content: space-between; align-items: center; }
+    .habit-name { font-size: 17px; font-weight: 600; }
+    .del { background: transparent; border: none; color: #94a3b8; font-size: 20px; padding: 4px 8px; }
+    .days { display: flex; gap: 6px; justify-content: space-between; }
+    .day {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: #94a3b8; font-size: 12px; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .day.done { background: #22c55e; border-color: #22c55e; color: #052e16; font-weight: 700; }
+    .day.today { border-color: #818cf8; box-shadow: 0 0 0 2px #818cf8 inset; }
+    .empty { text-align: center; color: #64748b; padding: 30px 10px; font-size: 15px; }
+    .footer { text-align: center; color: #475569; font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Ханство 54</h1>
+  <div class="add">
+    <input id="name" placeholder="Новая привычка..." maxlength="60">
+    <button id="addBtn">+</button>
+  </div>
+  <div id="list"></div>
+  <div class="footer">
+    © 2026 Ханство 54. Все права защищены.<br>
+    Сервис открыт для всех. Копирование кода и дизайна запрещено.
+  </div>
+  <script>
+    const DAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    let habits = JSON.parse(localStorage.getItem('habits') || '[]');
+    const todayKey = new Date().toISOString().slice(0,10);
+
+    function save() { localStorage.setItem('habits', JSON.stringify(habits)); }
+
+    function weekKeys() {
+      const keys = [];
+      const d = new Date();
+      const day = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - day);
+      for (let i = 0; i < 7; i++) {
+        const x = new Date(d);
+        x.setDate(d.getDate() + i);
+        keys.push(x.toISOString().slice(0,10));
+      }
+      return keys;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      if (!habits.length) {
+        list.innerHTML = '<div class="empty">Пока пусто. Добавь первую привычку сверху.</div>';
+        return;
+      }
+      const week = weekKeys();
+      habits.forEach((h, idx) => {
+        const el = document.createElement('div');
+        el.className = 'habit';
+        const head = document.createElement('div');
+        head.className = 'habit-head';
+        head.innerHTML = `<div class="habit-name">${escapeHtml(h.name)}</div>`;
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = '✕';
+        del.onclick = () => { habits.splice(idx,1); save(); render(); };
+        head.appendChild(del);
+        el.appendChild(head);
+
+        const days = document.createElement('div');
+        days.className = 'days';
+        week.forEach((key, i) => {
+          const b = document.createElement('button');
+          b.className = 'day';
+          if (h.done && h.done.includes(key)) b.classList.add('done');
+          if (key === todayKey) b.classList.add('today');
+          b.textContent = DAYS[i];
+          b.onclick = () => {
+            h.done = h.done || [];
+            if (h.done.includes(key)) h.done = h.done.filter(k => k !== key);
+            else h.done.push(key);
+            save(); render();
+          };
+          days.appendChild(b);
+        });
+        el.appendChild(days);
+        list.appendChild(el);
+      });
+    }
+
+    document.getElementById('addBtn').onclick = () => {
+      const input = document.getElementById('name');
+      const v = input.value.trim();
+      if (!v) return;
+      habits.push({ name: v, done: [] });
+      input.value = '';
+      save(); render();
+    };
+    document.getElementById('name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('addBtn').click();
+    });
+    render();
+  </script>
+</body>
+</html>
