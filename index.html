@@ -5,59 +5,674 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="author" content="Ханство 54">
   <meta name="copyright" content="© 2026 Ханство 54. Все права защищены.">
-  <title>Ханство 54</title>
+  <meta name="theme-color" content="#0b1120">
+  <title>Ханство 54 — Привычки, Аватарки и 3D</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: sans-serif;
-      background: #0f172a; color: #e2e8f0; min-height: 100vh; padding: 16px;
+    :root {
+      --bg: #0b1120;
+      --bg2: #0f172a;
+      --card: #1e293b;
+      --card2: #263449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --ok: #22c55e;
+      --okText: #052e16;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --line: #818cf8;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --navBg: rgba(15,23,42,.92);
     }
-    h1 { font-size: 22px; text-align: center; margin: 8px 0 16px; }
-    .add { display: flex; gap: 8px; margin-bottom: 16px; }
-    .add input {
-      flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 16px;
-      background: #1e293b; color: #e2e8f0; outline: none;
+    body.light {
+      --bg: #eef2f7;
+      --bg2: #f8fafc;
+      --card: #ffffff;
+      --card2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #4f46e5;
+      --accent2: #7c3aed;
+      --ok: #16a34a;
+      --okText: #ffffff;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --line: #6366f1;
+      --shadow: 0 10px 25px rgba(15,23,42,.12);
+      --navBg: rgba(255,255,255,.94);
     }
-    .add button {
-      padding: 12px 18px; border-radius: 12px; border: none; font-size: 16px;
-      background: #4f46e5; color: #fff; font-weight: 600;
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      padding-bottom: 92px;
     }
+    .app { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    header.top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .profile-avatar-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,.3);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      transition: transform .15s;
+    }
+    .profile-avatar-btn:active { transform: scale(.93); }
+    .brand h1 {
+      font-size: 21px; margin: 0; letter-spacing: .2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .brand .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 18px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform .15s;
+    }
+    .icon-btn:active { transform: scale(.94); }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(139,92,246,.08));
+      border: 1px solid var(--border); border-radius: 22px; padding: 14px;
+      display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .ring {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: conic-gradient(var(--ok) calc(var(--p, 0) * 1%), var(--border) 0);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ring-inner {
+      width: 58px; height: 58px; border-radius: 50%; background: var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px;
+    }
+    .ring-inner small { font-size: 9px; color: var(--muted); font-weight: 500; }
+    .hero-info { min-width: 0; flex: 1; }
+    .hero-info h2 { margin: 0 0 3px; font-size: 16px; }
+    .hero-info p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .quote { font-size: 12px; color: var(--muted); margin-top: 5px; font-style: italic; }
+
+    .view { display: none; animation: fadeIn .22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .add-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .add-row { display: flex; gap: 8px; }
+    .add-row input[type="text"] {
+      flex: 1; min-width: 0; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 15px; outline: none;
+    }
+    .add-row input[type="text"]:focus { border-color: var(--accent); }
+    .emoji-pick {
+      width: 48px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 20px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn {
+      padding: 11px 15px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: transform .12s, opacity .2s;
+    }
+    .btn:active { transform: scale(.96); }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+    .btn.small { padding: 8px 11px; font-size: 13px; border-radius: 10px; }
+    .btn.danger { background: var(--danger); color: #fff; }
+
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .search-row input {
+      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px; outline: none;
+    }
+
     .habit {
-      background: #1e293b; border-radius: 16px; padding: 14px; margin-bottom: 10px;
-      display: flex; flex-direction: column; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+      border-left: 5px solid var(--hcolor, var(--accent));
     }
-    .habit-head { display: flex; justify-content: space-between; align-items: center; }
-    .habit-name { font-size: 17px; font-weight: 600; }
-    .del { background: transparent; border: none; color: #94a3b8; font-size: 20px; padding: 4px 8px; }
-    .days { display: flex; gap: 6px; justify-content: space-between; }
+    .habit-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .habit-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .habit-emoji {
+      width: 40px; height: 40px; border-radius: 12px; background: var(--card2);
+      display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .habit-name { font-size: 16px; font-weight: 700; word-break: break-word; }
+    .habit-meta {
+      font-size: 12px; color: var(--muted); margin-top: 2px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 99px; font-size: 11px;
+      background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    }
+    .badge.fire { border-color: rgba(245,158,11,.5); color: var(--warn); }
+    .habit-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-btn {
+      width: 31px; height: 31px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 14px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .days { display: flex; gap: 5px; justify-content: space-between; margin: 8px 0 10px; }
     .day {
-      width: 36px; height: 36px; border-radius: 10px; border: 1px solid #334155;
-      background: #0f172a; color: #94a3b8; font-size: 12px; display: flex;
-      align-items: center; justify-content: center;
+      flex: 1; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .15s;
     }
-    .day.done { background: #22c55e; border-color: #22c55e; color: #052e16; font-weight: 700; }
-    .day.today { border-color: #818cf8; box-shadow: 0 0 0 2px #818cf8 inset; }
-    .empty { text-align: center; color: #64748b; padding: 30px 10px; font-size: 15px; }
-    .footer { text-align: center; color: #475569; font-size: 12px; margin-top: 24px; }
+    .day:active { transform: scale(.93); }
+    .day.done {
+      background: var(--ok); border-color: var(--ok); color: var(--okText);
+      box-shadow: 0 4px 12px rgba(34,197,94,.3);
+    }
+    .day.today { border-color: var(--line); box-shadow: 0 0 0 2px var(--line) inset; }
+
+    .progress { height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .progress > div {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok));
+      width: 0%; transition: width .3s;
+    }
+    .card-footer-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; gap: 8px; flex-wrap: wrap;
+    }
+    .comments-box {
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: none;
+    }
+    .comments-box.open { display: block; }
+    .comment-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .comment-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; font-size: 13px;
+    }
+    .comment-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); margin-bottom: 4px;
+    }
+    .comment-text { white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
+    .comment-add { display: flex; gap: 6px; }
+    .comment-add textarea {
+      flex: 1; resize: vertical; min-height: 40px; max-height: 140px;
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+    }
+
+    .empty {
+      text-align: center; color: var(--muted); padding: 28px 14px; font-size: 14px;
+      background: var(--card); border-radius: 18px; border: 1px dashed var(--border);
+    }
+
+    /* 3D Studio */
+    .canvas-wrap {
+      position: relative; width: 100%; height: 310px; border-radius: 18px;
+      overflow: hidden; background: radial-gradient(circle at 50% 35%, var(--card2), var(--bg));
+      border: 1px solid var(--border); margin-bottom: 12px; touch-action: none;
+    }
+    .canvas-wrap canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .canvas-wrap canvas:active { cursor: grabbing; }
+    .canvas-hint {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; color: var(--muted); background: rgba(0,0,0,.35);
+      padding: 4px 10px; border-radius: 99px; pointer-events: none; white-space: nowrap;
+    }
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px;
+    }
+    .preset-btn {
+      padding: 9px 4px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .preset-btn.active { border-color: var(--accent); background: rgba(99,102,241,.16); color: var(--accent); }
+    .preset-btn .p-ico { font-size: 18px; }
+
+    .slider-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .slider-row label { width: 102px; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .slider-val { width: 42px; text-align: right; font-size: 12px; font-weight: 700; }
+
+    .color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .color-dot {
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .color-dot.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    /* Stats */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; text-align: center;
+    }
+    .stat-card .num {
+      font-size: 24px; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .panel h3 { margin: 0 0 10px; font-size: 15px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 10px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar {
+      width: 100%; max-width: 28px; border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      min-height: 4px; transition: height .3s;
+    }
+    .bar-lbl { font-size: 11px; color: var(--muted); }
+    .bar-val { font-size: 11px; font-weight: 700; }
+    .leader-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .leader-item:last-child { border-bottom: none; }
+
+    /* Journal */
+    .journal-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .journal-item .tag {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
+      background: var(--card2); border: 1px solid var(--border); margin-bottom: 6px; color: var(--muted);
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Bottom nav */
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--navBg); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 4px 9px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 7px;
+      border-radius: 12px; transition: all .2s;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--accent); background: rgba(99,102,241,.12); }
+
+    @media (max-width: 360px) {
+      .nav-btn { font-size: 9px; padding: 4px 4px; }
+      .nav-btn .ico { font-size: 16px; }
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 18px; width: 100%; max-width: 430px; max-height: 86vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .modal input[type="text"], .modal select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 15px; margin-bottom: 10px; outline: none;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .history-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+    .h-cell {
+      aspect-ratio: 1; border-radius: 8px; background: var(--bg);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--muted);
+    }
+    .h-cell.done { background: var(--ok); color: var(--okText); border-color: var(--ok); font-weight: 700; }
+    .h-cell.today { outline: 2px solid var(--line); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center;
+      pointer-events: none; width: 90%; max-width: 360px;
+    }
+    .toast {
+      background: var(--card); color: var(--text); border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow); animation: toastIn .25s ease, toastOut .25s ease 2.3s forwards;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(-12px); } }
+
+    .copyright {
+      text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px;
+      line-height: 1.5; padding: 0 8px;
+    }
+    canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 150; }
   </style>
 </head>
 <body>
-  <h1>Ханство 54</h1>
-  <div class="add">
-    <input id="name" placeholder="Новая привычка..." maxlength="60">
-    <button id="addBtn">+</button>
-  </div>
-  <div id="list"></div>
-  <div class="footer">
-    © 2026 Ханство 54. Все права защищены.<br>
-    Сервис открыт для всех. Копирование кода и дизайна запрещено.
-  </div>
-  <script>
-    const DAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-    let habits = JSON.parse(localStorage.getItem('habits') || '[]');
-    const todayKey = new Date().toISOString().slice(0,10);
+  <div class="toast-wrap" id="toasts"></div>
+  <canvas class="confetti" id="confetti"></canvas>
 
-    function save() { localStorage.setItem('habits', JSON.stringify(habits)); }
+  <div class="app">
+    <header class="top">
+      <div class="brand-wrap">
+        <button class="profile-avatar-btn" id="profileAvatarBtn" title="Аватар профиля">🦅</button>
+        <div class="brand">
+          <h1 id="brandTitle">Ханство 54</h1>
+          <div class="sub" id="profileNameSub">Трекер · Аватарки · 3D</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="quickThemeBtn" title="Сменить тему">🌓</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="ring" id="todayRing" style="--p:0">
+        <div class="ring-inner">
+          <span id="todayPct">0%</span>
+          <small>сегодня</small>
+        </div>
+      </div>
+      <div class="hero-info">
+        <h2 id="heroTitle">Привет! Готов к дню?</h2>
+        <p id="heroSub">Отмечай привычки, пиши заметки и настраивай 3D-тотем.</p>
+        <div class="quote" id="quoteText"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА: ПРИВЫЧКИ -->
+    <section class="view active" id="view-habits">
+      <div class="add-panel">
+        <div class="add-row">
+          <button class="emoji-pick" id="pickEmojiBtn" title="Выбрать значок">🎯</button>
+          <input type="text" id="name" placeholder="Новая привычка..." maxlength="60">
+          <button class="btn" id="addBtn">+</button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Поиск по привычкам...">
+        <button class="btn ghost small" id="toggleArchivedBtn">Архив</button>
+      </div>
+
+      <div id="list"></div>
+    </section>
+
+    <!-- ВКЛАДКА: 3D СТУДИЯ И АВАТАРКИ -->
+    <section class="view" id="view-3d">
+      <div class="panel">
+        <h3>3D-моделирование и 3D-аватар</h3>
+        <div class="canvas-wrap">
+          <canvas id="studio3d"></canvas>
+          <div class="canvas-hint">Вращай пальцем · Крути модель</div>
+        </div>
+
+        <div class="preset-grid" id="presetGrid"></div>
+
+        <div class="slider-row">
+          <label>Масштаб</label>
+          <input type="range" id="sScale" min="0.6" max="1.6" step="0.05" value="1">
+          <span class="slider-val" id="vScale">1.0</span>
+        </div>
+        <div class="slider-row">
+          <label>Вытягивание</label>
+          <input type="range" id="sStretch" min="0.6" max="2.0" step="0.05" value="1">
+          <span class="slider-val" id="vStretch">1.0</span>
+        </div>
+        <div class="slider-row">
+          <label>Детализация</label>
+          <input type="range" id="sDetail" min="1" max="5" step="1" value="2">
+          <span class="slider-val" id="vDetail">2</span>
+        </div>
+        <div class="slider-row">
+          <label>Металлик</label>
+          <input type="range" id="sMetal" min="0" max="1" step="0.05" value="0.45">
+          <span class="slider-val" id="vMetal">0.45</span>
+        </div>
+
+        <div style="font-size:12px;color:var(--muted);margin:8px 0 4px;">Основной цвет</div>
+        <div class="color-row" id="colorsA"></div>
+
+        <div style="font-size:12px;color:var(--muted);margin:8px 0 4px;">Цвет акцента</div>
+        <div class="color-row" id="colorsB"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn ghost small" id="toggleWireBtn">Сетка: выкл</button>
+          <button class="btn ghost small" id="toggleRotBtn">Вращение: вкл</button>
+          <button class="btn small" id="save3dBtn">Сохранить в профиль</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА: СТАТИСТИКА -->
+    <section class="view" id="view-stats">
+      <div class="grid-2" id="statCards"></div>
+      <div class="panel">
+        <h3>Выполнения за последние 7 дней</h3>
+        <div class="bar-chart" id="weekChart"></div>
+      </div>
+      <div class="panel">
+        <h3>Лучшие серии</h3>
+        <div id="leaderList"></div>
+      </div>
+      <div class="panel">
+        <h3>Достижения</h3>
+        <div id="badgesList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА: ДНЕВНИК -->
+    <section class="view" id="view-journal">
+      <div class="add-panel">
+        <h3 style="margin:0 0 8px;font-size:15px;">Запись в общий дневник</h3>
+        <div class="comment-add">
+          <textarea id="globalJournalInput" placeholder="Как прошёл день, мысли, выводы..."></textarea>
+          <button class="btn small" id="addGlobalJournalBtn">+</button>
+        </div>
+      </div>
+      <div id="journalList"></div>
+    </section>
+
+    <!-- ВКЛАДКА: НАСТРОЙКИ -->
+    <section class="view" id="view-settings">
+      <div class="panel">
+        <h3>Профиль и аватарки</h3>
+        <div class="setting-row">
+          <div>
+            <div>Аватар и имя профиля</div>
+            <div class="desc">Эмодзи-аватар, цвет и отображаемое имя</div>
+          </div>
+          <button class="btn ghost small" id="openProfileModalBtn">Изменить</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>Светлая тема</div>
+            <div class="desc">Переключение оформления</div>
+          </div>
+          <button class="btn ghost small" id="themeBtn">Светлая</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Данные</h3>
+        <div class="setting-row">
+          <div><div>Экспорт резервной копии</div><div class="desc">Скачать JSON со всеми данными и 3D-моделью</div></div>
+          <button class="btn ghost small" id="exportBtn">Экспорт</button>
+        </div>
+        <div class="setting-row">
+          <div><div>Импорт из файла</div><div class="desc">Восстановить данные из JSON</div></div>
+          <button class="btn ghost small" id="importBtn">Импорт</button>
+          <input type="file" id="fileInput" accept="application/json" style="display:none">
+        </div>
+        <div class="setting-row">
+          <div><div>Сбросить отметки за сегодня</div></div>
+          <button class="btn ghost small" id="resetTodayBtn">Сбросить</button>
+        </div>
+        <div class="setting-row">
+          <div><div>Сбросить неделю</div></div>
+          <button class="btn ghost small" id="resetWeekBtn">Сбросить</button>
+        </div>
+        <div class="setting-row">
+          <div><div style="color:var(--danger);">Очистить всё</div></div>
+          <button class="btn danger small" id="clearAllBtn">Удалить</button>
+        </div>
+      </div>
+
+      <div class="copyright">
+        © 2026 Ханство 54. Все права защищены.<br>
+        Сервис открыт для всех. Копирование кода и дизайна без разрешения запрещено.
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom">
+    <button class="nav-btn active" data-view="habits"><span class="ico">✅</span>Привычки</button>
+    <button class="nav-btn" data-view="3d"><span class="ico">🧊</span>3D</button>
+    <button class="nav-btn" data-view="stats"><span class="ico">📊</span>Статистика</button>
+    <button class="nav-btn" data-view="journal"><span class="ico">📝</span>Дневник</button>
+    <button class="nav-btn" data-view="settings"><span class="ico">⚙️</span>Настройки</button>
+  </nav>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hanstvo54_data_v3';
+    const OLD_KEY = 'hanstvo54_data_v2';
+
+    const DAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const EMOJIS = ['🎯','💪','📚','🏃','💧','🧘','🥗','😴','💻','✍️','🚭','🎨','🎸','🧹','🌅','🧠','🚀','❤️','🔥','🌿'];
+    const AVATAR_EMOJIS = ['🦅','👑','🐺','🦁','🐉','🦊','🐻','⚔️','🛡️','🔮','⭐','🔥','🌙','⚡','🧙','🤖','🥷','🦸','🦹','🌟'];
+    const COLORS = ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f59e0b','#10b981','#06b6d4','#3b82f6','#f43f5e','#84cc16'];
+
+    const MODEL_SHAPES = [
+      { id: 'totem', name: 'Тотем', ico: '🗿' },
+      { id: 'companion', name: 'Компаньон', ico: '🤖' },
+      { id: 'crystal', name: 'Кристалл', ico: '💎' },
+      { id: 'pyramid', name: 'Пирамида', ico: '🔺' },
+      { id: 'cube', name: 'Куб', ico: '🧊' },
+      { id: 'sphere', name: 'Сфера', ico: '🌐' },
+      { id: 'tower', name: 'Башня', ico: '🏰' },
+      { id: 'ring', name: 'Кольцо', ico: '⭕' },
+    ];
+
+    const QUOTES = [
+      'Маленькие шаги каждый день дают большие результаты.',
+      'Дисциплина сильнее мотивации.',
+      'Ты сегодняшний — соперник вчерашнего.',
+      'Начни — и станешь сильнее.',
+      'Один процент в день — это в 37 раз больше за год.'
+    ];
+
+    function defaultState() {
+      return {
+        profile: {
+          name: 'Ханство 54',
+          avatarEmoji: '🦅',
+          avatarColor: '#6366f1',
+          avatarColor2: '#8b5cf6',
+          model: {
+            shape: 'totem',
+            colorA: '#6366f1',
+            colorB: '#22c55e',
+            scale: 1.0,
+            stretch: 1.0,
+            detail: 2,
+            metal: 0.45,
+            wireframe: false,
+            autoRotate: true
+          }
+        },
+        habits: [],
+        journal: [],
+        theme: 'dark',
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function normalizeHabit(h) {
+      return {
+        id: h.id || ('h_' + Date.now() + Math.random().toString(36).slice(2, 6)),
+        name: String(h.name || 'Привычка'),
+        emoji: h.emoji || '🎯',
+        color: h.color || COLORS[0],
+        shape3d: h.shape3d || 'totem',
+        done: Array.isArray(h.done) ? h.done : [],
+        comments: Array.isArray(h.comments) ? h.comments : [],
+        note: String(h.note || ''),
+        archived: !!h.archived,
+        createdAt: h.createdAt || new Date().toISOString()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        if (Array.isArray(parsed)) {
+          return { ...def, habits: parsed.map(normalizeHabit) };
+        }
+        return {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}), model: { ...def.profile.model, ...(parsed.profile?.model || {}) } },
+          habits: (Array.isArray(parsed.habits) ? parsed.habits : []).map(normalizeHabit),
+          journal: Array.isArray(parsed.journal) ? parsed.journal : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentSearch = '';
+    let showArchived = false;
+    let selectedEmoji = '🎯';
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function fmtDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function todayStr() { return fmtDate(new Date()); }
 
     function weekKeys() {
       const keys = [];
@@ -67,35 +682,163 @@
       for (let i = 0; i < 7; i++) {
         const x = new Date(d);
         x.setDate(d.getDate() + i);
-        keys.push(x.toISOString().slice(0,10));
+        keys.push(fmtDate(x));
       }
       return keys;
     }
 
     function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      return String(s).replace(/[&<>"'\/]/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#47;'
+      }[c]));
     }
 
-    function render() {
+    function toast(msg) {
+      const wrap = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const date = fmtDate(d).split('-').reverse().join('.');
+      const time = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      return `${date} ${time}`;
+    }
+
+    function streak(h) {
+      if (!Array.isArray(h.done) || !h.done.length) return 0;
+      const set = new Set(h.done);
+      let count = 0;
+      const d = new Date();
+      if (!set.has(fmtDate(d))) d.setDate(d.getDate() - 1);
+      while (set.has(fmtDate(d))) {
+        count++;
+        d.setDate(d.getDate() - 1);
+      }
+      return count;
+    }
+
+    function applyTheme() {
+      const isLight = state.theme === 'light';
+      document.body.classList.toggle('light', isLight);
+      document.getElementById('themeBtn').textContent = isLight ? 'Тёмная' : 'Светлая';
+      document.getElementById('quickThemeBtn').textContent = isLight ? '🌙' : '☀️';
+    }
+
+    function applyProfileUI() {
+      const p = state.profile;
+      const btn = document.getElementById('profileAvatarBtn');
+      btn.textContent = p.avatarEmoji || '🦅';
+      btn.style.background = `linear-gradient(135deg, ${p.avatarColor || '#6366f1'}, ${p.avatarColor2 || '#8b5cf6'})`;
+      document.getElementById('brandTitle').textContent = p.name || 'Ханство 54';
+      document.getElementById('profileNameSub').textContent = p.name || 'Ханство 54';
+    }
+
+    // Вкладки
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.view;
+        document.querySelectorAll('.view').forEach(sec => sec.classList.remove('active'));
+        const sec = document.getElementById('view-' + v);
+        if (sec) sec.classList.add('active');
+
+        if (v === '3d') {
+          resize3D();
+          start3DLoop();
+        } else if (raf3d) {
+          cancelAnimationFrame(raf3d);
+          raf3d = null;
+        }
+
+        if (v === 'stats') renderStats();
+        if (v === 'journal') renderJournal();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+
+    function renderHero() {
+      const active = state.habits.filter(h => !h.archived);
+      const t = todayStr();
+      const doneToday = active.filter(h => (h.done || []).includes(t)).length;
+      const total = active.length;
+      const pct = total ? Math.round(doneToday / total * 100) : 0;
+
+      document.getElementById('todayPct').textContent = pct + '%';
+      document.getElementById('todayRing').style.setProperty('--p', pct);
+
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSub = document.getElementById('heroSub');
+      if (!total) {
+        heroTitle.textContent = 'Начни с первой привычки';
+        heroSub.textContent = 'Добавь цель сверху и настрой 3D-аватар.';
+      } else if (doneToday === total) {
+        heroTitle.textContent = 'Все привычки выполнены! 🔥';
+        heroSub.textContent = 'Отличный день. Загляни в 3D-студию.';
+      } else {
+        heroTitle.textContent = `Сегодня выполнено ${doneToday} из ${total}`;
+        heroSub.textContent = 'Отмечай дни недели в карточках.';
+      }
+      const dayIndex = new Date().getDate() % QUOTES.length;
+      document.getElementById('quoteText').textContent = '«' + QUOTES[dayIndex] + '»';
+    }
+
+    function renderHabits() {
       const list = document.getElementById('list');
       list.innerHTML = '';
-      if (!habits.length) {
-        list.innerHTML = '<div class="empty">Пока пусто. Добавь первую привычку сверху.</div>';
+      let items = state.habits.slice();
+      items = showArchived ? items.filter(h => h.archived) : items.filter(h => !h.archived);
+      if (currentSearch.trim()) {
+        const q = currentSearch.trim().toLowerCase();
+        items = items.filter(h => String(h.name || '').toLowerCase().includes(q));
+      }
+      if (!items.length) {
+        list.innerHTML = `<div class="empty">${showArchived ? 'Архив пуст.' : 'Пока нет привычек. Добавь первую выше.'}</div>`;
+        renderHero();
         return;
       }
+
       const week = weekKeys();
-      habits.forEach((h, idx) => {
+      const t = todayStr();
+
+      items.forEach(h => {
         const el = document.createElement('div');
         el.className = 'habit';
-        const head = document.createElement('div');
-        head.className = 'habit-head';
-        head.innerHTML = `<div class="habit-name">${escapeHtml(h.name)}</div>`;
-        const del = document.createElement('button');
-        del.className = 'del';
-        del.textContent = '✕';
-        del.onclick = () => { habits.splice(idx,1); save(); render(); };
-        head.appendChild(del);
-        el.appendChild(head);
+        el.style.setProperty('--hcolor', h.color || '#6366f1');
+
+        const st = streak(h);
+        const totalDone = h.done ? h.done.length : 0;
+        const commentsCount = (h.comments || []).length;
+        const shapeInfo = MODEL_SHAPES.find(m => m.id === h.shape3d) || MODEL_SHAPES[0];
+
+        el.innerHTML = `
+          <div class="habit-head">
+            <div class="habit-title-wrap">
+              <div class="habit-emoji">${escapeHtml(h.emoji || '🎯')}</div>
+              <div>
+                <div class="habit-name">${escapeHtml(h.name || '')}</div>
+                <div class="habit-meta">
+                  <span class="badge fire">🔥 Серия: ${st} дн.</span>
+                  <span class="badge">Всего: ${totalDone}</span>
+                  <span class="badge">${shapeInfo.ico} ${shapeInfo.name}</span>
+                  ${h.note ? `<span class="badge">📌 ${escapeHtml(h.note)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="habit-actions">
+              <button class="mini-btn" data-act="history" title="История 30 дней">📅</button>
+              <button class="mini-btn" data-act="edit" title="Редактировать">✏️</button>
+              <button class="mini-btn" data-act="archive" title="${h.archived ? 'Вернуть' : 'В архив'}">${h.archived ? '↩️' : '📦'}</button>
+              <button class="mini-btn" data-act="delete" title="Удалить">🗑️</button>
+            </div>
+          </div>
+        `;
 
         const days = document.createElement('div');
         days.className = 'days';
@@ -103,33 +846,1138 @@
           const b = document.createElement('button');
           b.className = 'day';
           if (h.done && h.done.includes(key)) b.classList.add('done');
-          if (key === todayKey) b.classList.add('today');
-          b.textContent = DAYS[i];
-          b.onclick = () => {
-            h.done = h.done || [];
-            if (h.done.includes(key)) h.done = h.done.filter(k => k !== key);
-            else h.done.push(key);
-            save(); render();
-          };
+          if (key === t) b.classList.add('today');
+          b.innerHTML = `<span>${DAYS[i]}</span><span>${key.slice(8)}</span>`;
+          b.onclick = () => toggleDay(h, key);
           days.appendChild(b);
         });
         el.appendChild(days);
+
+        const prog = document.createElement('div');
+        prog.className = 'progress';
+        const doneWeek = h.done ? h.done.filter(k => week.includes(k)).length : 0;
+        const bar = document.createElement('div');
+        bar.style.width = (doneWeek / 7 * 100) + '%';
+        prog.appendChild(bar);
+        el.appendChild(prog);
+
+        const footerRow = document.createElement('div');
+        footerRow.className = 'card-footer-row';
+        footerRow.innerHTML = `
+          <span style="font-size:12px;color:var(--muted);">За неделю: ${doneWeek}/7</span>
+          <button class="btn ghost small" data-act="toggle-comments">💬 Комментарии (${commentsCount})</button>
+        `;
+        el.appendChild(footerRow);
+
+        const cBox = document.createElement('div');
+        cBox.className = 'comments-box';
+        cBox.innerHTML = `
+          <div class="comment-list"></div>
+          <div class="comment-add">
+            <textarea placeholder="Написать комментарий к привычке..."></textarea>
+            <button class="btn small" data-act="add-comment">+</button>
+          </div>
+        `;
+        el.appendChild(cBox);
+        renderHabitComments(h, cBox.querySelector('.comment-list'));
+
+        el.querySelectorAll('[data-act]').forEach(btn => {
+          btn.onclick = () => {
+            const act = btn.dataset.act;
+            if (act === 'toggle-comments') cBox.classList.toggle('open');
+            else if (act === 'edit') openEditModal(h);
+            else if (act === 'history') openHistoryModal(h);
+            else if (act === 'archive') {
+              h.archived = !h.archived;
+              saveState(); renderAll();
+              toast(h.archived ? 'Привычка в архиве' : 'Привычка возвращена');
+            } else if (act === 'delete') {
+              if (confirm(`Удалить привычку «${h.name}» и все её комментарии?`)) {
+                state.habits = state.habits.filter(x => x.id !== h.id);
+                saveState(); renderAll();
+                toast('Привычка удалена');
+              }
+            } else if (act === 'add-comment') {
+              const input = cBox.querySelector('textarea');
+              const text = input.value.trim();
+              if (!text) return;
+              h.comments = h.comments || [];
+              h.comments.push({ id: Date.now(), date: new Date().toISOString(), text });
+              input.value = '';
+              saveState(); renderHabits();
+              toast('Комментарий добавлен');
+            }
+          };
+        });
+
         list.appendChild(el);
       });
+
+      renderHero();
+    }
+
+    function renderHabitComments(h, container) {
+      container.innerHTML = '';
+      const arr = (h.comments || []).slice().reverse();
+      if (!arr.length) {
+        container.innerHTML = `<div style="font-size:12px;color:var(--muted);">Комментариев пока нет.</div>`;
+        return;
+      }
+      arr.forEach(c => {
+        const item = document.createElement('div');
+        item.className = 'comment-item';
+        item.innerHTML = `
+          <div class="comment-head">
+            <span>${formatDateTime(c.date)}</span>
+            <button class="mini-btn" style="width:24px;height:24px;font-size:12px;" data-del-c="${c.id}">✕</button>
+          </div>
+          <div class="comment-text">${escapeHtml(c.text)}</div>
+        `;
+        item.querySelector('[data-del-c]').onclick = () => {
+          h.comments = (h.comments || []).filter(x => x.id !== c.id);
+          saveState(); renderHabits();
+        };
+        container.appendChild(item);
+      });
+    }
+
+    function toggleDay(h, key) {
+      h.done = Array.isArray(h.done) ? h.done : [];
+      if (h.done.includes(key)) h.done = h.done.filter(k => k !== key);
+      else h.done.push(key);
+      saveState(); renderHabits();
+
+      const t = todayStr();
+      const active = state.habits.filter(x => !x.archived);
+      if (active.length && active.every(x => (x.done || []).includes(t)) && key === t) {
+        burstConfetti();
+        toast('Все привычки за сегодня выполнены! 🎉');
+      }
     }
 
     document.getElementById('addBtn').onclick = () => {
       const input = document.getElementById('name');
       const v = input.value.trim();
       if (!v) return;
-      habits.push({ name: v, done: [] });
+      state.habits.unshift({
+        id: 'h_' + Date.now(),
+        name: v,
+        emoji: selectedEmoji,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        shape3d: state.profile.model.shape || 'totem',
+        done: [],
+        comments: [],
+        note: '',
+        archived: false,
+        createdAt: new Date().toISOString()
+      });
       input.value = '';
-      save(); render();
+      saveState(); renderAll();
+      toast('Привычка добавлена');
     };
     document.getElementById('name').addEventListener('keydown', e => {
       if (e.key === 'Enter') document.getElementById('addBtn').click();
     });
-    render();
+
+    document.getElementById('pickEmojiBtn').onclick = () => {
+      selectedEmoji = EMOJIS[(EMOJIS.indexOf(selectedEmoji) + 1) % EMOJIS.length];
+      document.getElementById('pickEmojiBtn').textContent = selectedEmoji;
+    };
+
+    document.getElementById('searchInput').oninput = (e) => { currentSearch = e.target.value; renderHabits(); };
+    document.getElementById('toggleArchivedBtn').onclick = () => {
+      showArchived = !showArchived;
+      document.getElementById('toggleArchivedBtn').textContent = showArchived ? 'Активные' : 'Архив';
+      renderHabits();
+    };
+
+    function openEditModal(h) {
+      const bg = document.getElementById('modalBg');
+      const m = document.getElementById('modalContent');
+      m.innerHTML = `
+        <h3>Редактировать привычку</h3>
+        <input type="text" id="mName" value="${escapeHtml(h.name || '')}" maxlength="60">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Значок</div>
+        <div class="color-row" id="mEmojis"></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Цвет</div>
+        <div class="color-row" id="mColors"></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">3D-форма привычки</div>
+        <select id="mShape">
+          ${MODEL_SHAPES.map(s => `<option value="${s.id}" ${(h.shape3d || 'totem') === s.id ? 'selected' : ''}>${s.ico} ${s.name}</option>`).join('')}
+        </select>
+        <input type="text" id="mNote" placeholder="Короткая заметка / цель" value="${escapeHtml(h.note || '')}" maxlength="80">
+        <div class="modal-actions">
+          <button class="btn ghost small" id="mCancel">Отмена</button>
+          <button class="btn small" id="mSave">Сохранить</button>
+        </div>
+      `;
+      let tempEmoji = h.emoji || '🎯';
+      let tempColor = h.color || '#6366f1';
+
+      const eWrap = m.querySelector('#mEmojis');
+      EMOJIS.forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = em;
+        b.style.cssText = `font-size:19px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:5px 7px;cursor:pointer;`;
+        if (em === tempEmoji) b.style.borderColor = 'var(--accent)';
+        b.onclick = () => {
+          tempEmoji = em;
+          [...eWrap.children].forEach(c => c.style.borderColor = 'var(--border)');
+          b.style.borderColor = 'var(--accent)';
+        };
+        eWrap.appendChild(b);
+      });
+
+      const cWrap = m.querySelector('#mColors');
+      COLORS.forEach(col => {
+        const d = document.createElement('div');
+        d.className = 'color-dot' + (col === tempColor ? ' sel' : '');
+        d.style.background = col;
+        d.onclick = () => {
+          tempColor = col;
+          [...cWrap.children].forEach(x => x.classList.remove('sel'));
+          d.classList.add('sel');
+        };
+        cWrap.appendChild(d);
+      });
+
+      bg.classList.add('open');
+      m.querySelector('#mCancel').onclick = () => bg.classList.remove('open');
+      m.querySelector('#mSave').onclick = () => {
+        const nv = m.querySelector('#mName').value.trim();
+        if (!nv) return;
+        h.name = nv; h.emoji = tempEmoji; h.color = tempColor;
+        h.shape3d = m.querySelector('#mShape').value;
+        h.note = m.querySelector('#mNote').value.trim();
+        saveState(); bg.classList.remove('open'); renderAll();
+        toast('Сохранено');
+      };
+    }
+
+    function openHistoryModal(h) {
+      const bg = document.getElementById('modalBg');
+      const m = document.getElementById('modalContent');
+      const set = new Set(h.done || []);
+      const t = todayStr();
+      let cellsHtml = '';
+      const d = new Date(); d.setDate(d.getDate() - 29);
+      for (let i = 0; i < 30; i++) {
+        const key = fmtDate(d);
+        const done = set.has(key);
+        cellsHtml += `<div class="h-cell ${done ? 'done' : ''} ${key === t ? 'today' : ''}">${d.getDate()}</div>`;
+        d.setDate(d.getDate() + 1);
+      }
+      m.innerHTML = `
+        <h3>${escapeHtml(h.emoji || '🎯')} ${escapeHtml(h.name || '')} — 30 дней</h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
+          Всего: <b>${(h.done || []).length}</b> · Серия: <b>${streak(h)}</b> дн.
+        </div>
+        <div class="history-grid">${cellsHtml}</div>
+        <div class="modal-actions"><button class="btn small" id="hClose">Закрыть</button></div>
+      `;
+      bg.classList.add('open');
+      m.querySelector('#hClose').onclick = () => bg.classList.remove('open');
+    }
+
+    function openProfileModal() {
+      const bg = document.getElementById('modalBg');
+      const m = document.getElementById('modalContent');
+      const p = state.profile;
+      let tempEmoji = p.avatarEmoji || '🦅';
+      let tempC1 = p.avatarColor || '#6366f1';
+      let tempC2 = p.avatarColor2 || '#8b5cf6';
+
+      m.innerHTML = `
+        <h3>Аватар и профиль</h3>
+        <input type="text" id="pName" value="${escapeHtml(p.name || 'Ханство 54')}" maxlength="40" placeholder="Имя / название">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Аватар</div>
+        <div class="color-row" id="pEmojis"></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Основной цвет</div>
+        <div class="color-row" id="pC1"></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Второй цвет (градиент)</div>
+        <div class="color-row" id="pC2"></div>
+        <div class="modal-actions">
+          <button class="btn ghost small" id="pCancel">Отмена</button>
+          <button class="btn small" id="pSave">Сохранить</button>
+        </div>
+      `;
+
+      const eWrap = m.querySelector('#pEmojis');
+      AVATAR_EMOJIS.forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = em;
+        b.style.cssText = `font-size:20px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:5px 7px;cursor:pointer;`;
+        if (em === tempEmoji) b.style.borderColor = 'var(--accent)';
+        b.onclick = () => {
+          tempEmoji = em;
+          [...eWrap.children].forEach(c => c.style.borderColor = 'var(--border)');
+          b.style.borderColor = 'var(--accent)';
+        };
+        eWrap.appendChild(b);
+      });
+
+      function buildColors(wrap, current, setter) {
+        COLORS.forEach(col => {
+          const d = document.createElement('div');
+          d.className = 'color-dot' + (col === current ? ' sel' : '');
+          d.style.background = col;
+          d.onclick = () => {
+            setter(col);
+            [...wrap.children].forEach(x => x.classList.remove('sel'));
+            d.classList.add('sel');
+          };
+          wrap.appendChild(d);
+        });
+      }
+      buildColors(m.querySelector('#pC1'), tempC1, v => tempC1 = v);
+      buildColors(m.querySelector('#pC2'), tempC2, v => tempC2 = v);
+
+      bg.classList.add('open');
+      m.querySelector('#pCancel').onclick = () => bg.classList.remove('open');
+      m.querySelector('#pSave').onclick = () => {
+        p.name = m.querySelector('#pName').value.trim() || 'Ханство 54';
+        p.avatarEmoji = tempEmoji;
+        p.avatarColor = tempC1;
+        p.avatarColor2 = tempC2;
+        saveState(); applyProfileUI(); bg.classList.remove('open');
+        toast('Профиль обновлён');
+      };
+    }
+
+    document.getElementById('profileAvatarBtn').onclick = openProfileModal;
+    document.getElementById('openProfileModalBtn').onclick = openProfileModal;
+
+    // =========================================================
+    // 3D WEBGL STUDIO
+    // =========================================================
+    let gl = null, glCanvas = null;
+    let prog = null, indexBuf = null, vertBuf = null, normBuf = null, vertCount = 0;
+    let edgeBuf = null, edgeCount = 0;
+    let yaw = 0.6, pitch = -0.25, distance = 4.4;
+    let dragging = false, lastX = 0, lastY = 0;
+    let raf3d = null;
+    let cachedW = 0, cachedH = 0;
+
+    function resize3D() {
+      if (!glCanvas) return;
+      const rect = glCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(100, Math.floor(rect.width * dpr));
+      const h = Math.max(100, Math.floor(rect.height * dpr));
+      if (cachedW === w && cachedH === h) return;
+      cachedW = w; cachedH = h;
+      glCanvas.width = w; glCanvas.height = h;
+      if (gl) gl.viewport(0, 0, w, h);
+    }
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+
+    function init3D() {
+      glCanvas = document.getElementById('studio3d');
+      if (!glCanvas) return;
+      gl = glCanvas.getContext('webgl', { antialias: true, alpha: true }) ||
+           glCanvas.getContext('experimental-webgl', { antialias: true, alpha: true });
+      if (!gl) {
+        glCanvas.parentElement.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);">WebGL не поддерживается на этом устройстве. 3D-студия недоступна, но все остальные функции работают.</div>';
+        return;
+      }
+
+      const vs = `
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        uniform mat4 uModel;
+        uniform mat4 uView;
+        uniform mat4 uProj;
+        uniform mat3 uNormalMat;
+        varying vec3 vNorm;
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = uModel * vec4(aPos, 1.0);
+          vWorldPos = wp.xyz;
+          vNorm = normalize(uNormalMat * aNorm);
+          gl_Position = uProj * uView * wp;
+        }
+      `;
+      const fs = `
+        precision mediump float;
+        varying vec3 vNorm;
+        varying vec3 vWorldPos;
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        uniform float uMetal;
+        uniform float uWire;
+        uniform float uTime;
+        void main() {
+          vec3 N = normalize(vNorm);
+          vec3 L = normalize(vec3(0.55, 0.85, 0.75));
+          vec3 V = normalize(vec3(0.0, 0.4, 3.0) - vWorldPos);
+          float diff = max(dot(N, L), 0.0);
+          float rim = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), mix(8.0, 48.0, uMetal)) * uMetal;
+          float grad = clamp(vWorldPos.y * 0.35 + 0.5 + sin(uTime * 1.5) * 0.04, 0.0, 1.0);
+          vec3 base = mix(uColorA, uColorB, grad);
+          vec3 col = base * (0.28 + 0.75 * diff) + vec3(1.0) * spec * 0.85 + uColorB * rim * 0.55;
+          if (uWire > 0.5) {
+            col = mix(uColorB * 1.25, vec3(1.0), 0.25 + 0.3 * diff);
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vs));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error(gl.getProgramInfoLog(prog));
+        gl = null;
+        glCanvas.parentElement.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);">Ошибка инициализации 3D. Остальные функции работают.</div>';
+        return;
+      }
+      gl.useProgram(prog);
+
+      gl.__locs = {
+        uProj: gl.getUniformLocation(prog, 'uProj'),
+        uView: gl.getUniformLocation(prog, 'uView'),
+        uModel: gl.getUniformLocation(prog, 'uModel'),
+        uNormalMat: gl.getUniformLocation(prog, 'uNormalMat'),
+        uColorA: gl.getUniformLocation(prog, 'uColorA'),
+        uColorB: gl.getUniformLocation(prog, 'uColorB'),
+        uMetal: gl.getUniformLocation(prog, 'uMetal'),
+        uWire: gl.getUniformLocation(prog, 'uWire'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        aPos: gl.getAttribLocation(prog, 'aPos'),
+        aNorm: gl.getAttribLocation(prog, 'aNorm')
+      };
+
+      vertBuf = gl.createBuffer();
+      normBuf = gl.createBuffer();
+      indexBuf = gl.createBuffer();
+      edgeBuf = gl.createBuffer();
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+
+      resize3D();
+      rebuild3DMesh();
+
+      glCanvas.addEventListener('pointerdown', e => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        glCanvas.setPointerCapture?.(e.pointerId);
+      });
+      glCanvas.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        yaw += dx * 0.012;
+        pitch = Math.max(-1.3, Math.min(1.3, pitch + dy * 0.01));
+      });
+      const stopDrag = () => dragging = false;
+      glCanvas.addEventListener('pointerup', stopDrag);
+      glCanvas.addEventListener('pointercancel', stopDrag);
+      glCanvas.addEventListener('pointerleave', stopDrag);
+
+      window.addEventListener('resize', resize3D);
+    }
+
+    function mat4Identity() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
+    function mat4Multiply(a, b) {
+      const out = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          out[i*4+j] = a[i*4]*b[j] + a[i*4+1]*b[4+j] + a[i*4+2]*b[8+j] + a[i*4+3]*b[12+j];
+        }
+      }
+      return out;
+    }
+    function mat4Perspective(fov, aspect, near, far) {
+      const f = 1 / Math.tan(fov / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    }
+    function mat4LookAt(eye, target, up) {
+      let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+      let zl = Math.hypot(zx,zy,zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      let xl = Math.hypot(xx,xy,xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+      let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+        1
+      ]);
+    }
+    function mat4RotY(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+    }
+    function mat4RotX(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+    }
+    function mat4Scale(sx, sy, sz) {
+      return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]);
+    }
+    function mat3NormalFromMat4(m) {
+      return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]);
+    }
+
+    function mergeParts(parts) {
+      const pos = [], norm = [], idx = [];
+      let offset = 0;
+      for (const p of parts) {
+        const m = p.matrix;
+        const nMat = mat3NormalFromMat4(m);
+        for (let i = 0; i < p.pos.length; i += 3) {
+          const x = p.pos[i], y = p.pos[i+1], z = p.pos[i+2];
+          pos.push(
+            m[0]*x + m[4]*y + m[8]*z + m[12],
+            m[1]*x + m[5]*y + m[9]*z + m[13],
+            m[2]*x + m[6]*y + m[10]*z + m[14]
+          );
+          const nx = p.norm[i], ny = p.norm[i+1], nz = p.norm[i+2];
+          let ox = nMat[0]*nx + nMat[3]*ny + nMat[6]*nz;
+          let oy = nMat[1]*nx + nMat[4]*ny + nMat[7]*nz;
+          let oz = nMat[2]*nx + nMat[5]*ny + nMat[8]*nz;
+          const l = Math.hypot(ox,oy,oz) || 1;
+          norm.push(ox/l, oy/l, oz/l);
+        }
+        for (const i of p.idx) idx.push(i + offset);
+        offset += p.pos.length / 3;
+      }
+      return { pos, norm, idx };
+    }
+
+    function makeBox(w, h, d) {
+      const x = w/2, y = h/2, z = d/2;
+      const faces = [
+        { n: [1,0,0], v: [[x,-y,-z],[x,y,-z],[x,y,z],[x,-y,z]] },
+        { n: [-1,0,0], v: [[-x,-y,z],[-x,y,z],[-x,y,-z],[-x,-y,-z]] },
+        { n: [0,1,0], v: [[-x,y,-z],[-x,y,z],[x,y,z],[x,y,-z]] },
+        { n: [0,-1,0], v: [[-x,-y,z],[-x,-y,-z],[x,-y,-z],[x,-y,z]] },
+        { n: [0,0,1], v: [[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]] },
+        { n: [0,0,-1], v: [[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]] },
+      ];
+      const pos = [], norm = [], idx = [];
+      let vo = 0;
+      faces.forEach(f => {
+        f.v.forEach(v => { pos.push(...v); norm.push(...f.n); });
+        idx.push(vo, vo+1, vo+2, vo, vo+2, vo+3);
+        vo += 4;
+      });
+      return { pos, norm, idx };
+    }
+
+    function makeCylinder(rTop, rBot, h, seg) {
+      seg = Math.max(3, seg);
+      const pos = [], norm = [], idx = [];
+      const half = h / 2;
+      for (let i = 0; i < seg; i++) {
+        const a0 = (i / seg) * Math.PI * 2;
+        const a1 = ((i + 1) / seg) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+
+        const p0 = [c0*rBot, -half, s0*rBot];
+        const p1 = [c1*rBot, -half, s1*rBot];
+        const p2 = [c1*rTop, half, s1*rTop];
+        const p3 = [c0*rTop, half, s0*rTop];
+
+        const slope = (rBot - rTop) / h;
+        const n0 = [c0, slope, s0], n1 = [c1, slope, s1];
+        const l0 = Math.hypot(...n0), l1 = Math.hypot(...n1);
+
+        const vo = pos.length / 3;
+        pos.push(...p0, ...p1, ...p2, ...p3);
+        norm.push(n0[0]/l0,n0[1]/l0,n0[2]/l0, n1[0]/l1,n1[1]/l1,n1[2]/l1, n1[0]/l1,n1[1]/l1,n1[2]/l1, n0[0]/l0,n0[1]/l0,n0[2]/l0);
+        idx.push(vo, vo+1, vo+2, vo, vo+2, vo+3);
+      }
+      if (rTop > 0.001) {
+        const centerIdx = pos.length / 3;
+        pos.push(0, half, 0); norm.push(0, 1, 0);
+        const ringStart = pos.length / 3;
+        for (let i = 0; i <= seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          pos.push(Math.cos(a)*rTop, half, Math.sin(a)*rTop);
+          norm.push(0, 1, 0);
+        }
+        for (let i = 0; i < seg; i++) idx.push(centerIdx, ringStart+i, ringStart+i+1);
+      }
+      if (rBot > 0.001) {
+        const centerIdx = pos.length / 3;
+        pos.push(0, -half, 0); norm.push(0, -1, 0);
+        const ringStart = pos.length / 3;
+        for (let i = 0; i <= seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          pos.push(Math.cos(a)*rBot, -half, Math.sin(a)*rBot);
+          norm.push(0, -1, 0);
+        }
+        for (let i = 0; i < seg; i++) idx.push(centerIdx, ringStart+i+1, ringStart+i);
+      }
+      return { pos, norm, idx };
+    }
+
+    function makeSphere(r, seg) {
+      seg = Math.max(3, seg);
+      const lat = Math.max(2, Math.round(seg * 0.7));
+      const pos = [], norm = [], idx = [];
+      for (let y = 0; y <= lat; y++) {
+        const v = y / lat;
+        const phi = v * Math.PI;
+        const sp = Math.sin(phi), cp = Math.cos(phi);
+        for (let x = 0; x <= seg; x++) {
+          const u = x / seg;
+          const th = u * Math.PI * 2;
+          const nx = Math.cos(th) * sp, ny = cp, nz = Math.sin(th) * sp;
+          pos.push(nx*r, ny*r, nz*r);
+          norm.push(nx, ny, nz);
+        }
+      }
+      for (let y = 0; y < lat; y++) {
+        for (let x = 0; x < seg; x++) {
+          const a = y * (seg + 1) + x;
+          const b = a + seg + 1;
+          idx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      return { pos, norm, idx };
+    }
+
+    function makeTorus(R, r, segR, segT) {
+      segR = Math.max(3, segR); segT = Math.max(3, segT);
+      const pos = [], norm = [], idx = [];
+      for (let i = 0; i <= segR; i++) {
+        const u = (i / segR) * Math.PI * 2;
+        const cu = Math.cos(u), su = Math.sin(u);
+        for (let j = 0; j <= segT; j++) {
+          const v = (j / segT) * Math.PI * 2;
+          const cv = Math.cos(v), sv = Math.sin(v);
+          const x = (R + r * cv) * cu;
+          const y = r * sv;
+          const z = (R + r * cv) * su;
+          const nx = cv * cu, ny = sv, nz = cv * su;
+          pos.push(x, y, z);
+          norm.push(nx, ny, nz);
+        }
+      }
+      for (let i = 0; i < segR; i++) {
+        for (let j = 0; j < segT; j++) {
+          const a = i * (segT + 1) + j;
+          const b = a + segT + 1;
+          idx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      return { pos, norm, idx };
+    }
+
+    function translateMat(x, y, z) {
+      const m = mat4Identity(); m[12]=x; m[13]=y; m[14]=z; return m;
+    }
+    function rotYMat(a) { return mat4RotY(a); }
+    function rotXMat(a) { return mat4RotX(a); }
+
+    function buildModelGeometry(spec) {
+      const shape = spec.shape || 'totem';
+      const detail = Math.max(1, Math.min(5, Number(spec.detail) || 2));
+      const stretch = Math.max(0.5, Math.min(2.2, Number(spec.stretch) || 1));
+      const parts = [];
+      const add = (geo, mat) => parts.push({ pos: geo.pos, norm: geo.norm, idx: geo.idx, matrix: mat });
+
+      if (shape === 'totem') {
+        add(makeCylinder(0.78, 0.95, 0.42, 8 + detail * 2), translateMat(0, -1.05, 0));
+        add(makeBox(0.75, 0.9 * stretch, 0.75), translateMat(0, -0.4, 0));
+        add(makeSphere(0.48, 8 + detail * 2), translateMat(0, 0.35 * stretch, 0));
+        add(makeCylinder(0.0, 0.52, 1.05, 6 + detail), translateMat(0, 1.05 * stretch, 0));
+        const wings = detail;
+        for (let i = 0; i < wings; i++) {
+          const ang = (i / wings) * Math.PI * 2;
+          const wx = Math.cos(ang) * 0.85;
+          const wz = Math.sin(ang) * 0.85;
+          add(makeBox(0.16, 0.55, 0.28), mat4Multiply(translateMat(wx, 0.15, wz), rotYMat(-ang)));
+        }
+      } else if (shape === 'companion') {
+        add(makeBox(0.72, 0.8 * stretch, 0.55), translateMat(0, -0.25, 0));
+        add(makeBox(0.82, 0.62, 0.68), translateMat(0, 0.55, 0));
+        add(makeBox(0.18, 0.36, 0.18), translateMat(-0.58, -0.15, 0));
+        add(makeBox(0.18, 0.36, 0.18), translateMat(0.58, -0.15, 0));
+        add(makeBox(0.18, 0.2, 0.18), translateMat(-0.26, 0.98, 0));
+        add(makeBox(0.18, 0.2, 0.18), translateMat(0.26, 0.98, 0));
+        add(makeBox(0.24, 0.18, 0.2), translateMat(0, -0.78, 0.1));
+        if (detail >= 3) {
+          add(makeTorus(0.32, 0.06, 8, 12), mat4Multiply(translateMat(0, 1.15, 0), rotXMat(Math.PI/2)));
+        }
+      } else if (shape === 'crystal') {
+        add(makeCylinder(0.68, 0.85, 0.32, 6), translateMat(0, -0.95, 0));
+        add(makeCylinder(0.0, 0.55, 1.4 * stretch, 4 + detail), translateMat(0, -0.1, 0));
+        add(makeCylinder(0.55, 0.0, 1.15 * stretch, 4 + detail), translateMat(0, 1.15 * stretch, 0));
+        if (detail >= 3) {
+          add(makeCylinder(0.28, 0.0, 0.8, 4), translateMat(0, 1.7 * stretch, 0));
+        }
+      } else if (shape === 'pyramid') {
+        const steps = 1 + detail;
+        for (let i = 0; i < steps; i++) {
+          const s = 1.0 - i * (0.75 / steps);
+          const y = -1.0 + i * 0.36;
+          const h = (i === steps - 1) ? 0.9 * stretch : 0.38;
+          const geo = (i === steps - 1)
+            ? makeCylinder(0.0, 0.55 * s, h, 4)
+            : makeBox(1.4 * s, 0.36, 1.4 * s);
+          add(geo, translateMat(0, y, 0));
+        }
+      } else if (shape === 'cube') {
+        add(makeBox(1.25, 1.25 * stretch, 1.25), translateMat(0, 0, 0));
+        for (let i = 0; i < detail; i++) {
+          const a = (i / Math.max(1, detail)) * Math.PI * 0.5;
+          add(makeBox(0.28, 0.28, 0.28), mat4Multiply(translateMat(Math.cos(a)*0.85, 0.85, Math.sin(a)*0.85), rotYMat(a)));
+        }
+      } else if (shape === 'sphere') {
+        add(makeSphere(0.9, 8 + detail * 3), translateMat(0, 0, 0));
+        add(makeTorus(1.25, 0.08, 12, 24), mat4Multiply(translateMat(0, 0, 0), rotXMat(Math.PI / 2.2)));
+        if (detail >= 3) add(makeTorus(1.3, 0.06, 12, 24), mat4Multiply(translateMat(0, 0, 0), rotXMat(Math.PI / 3.5)));
+      } else if (shape === 'tower') {
+        const levels = 2 + detail;
+        for (let i = 0; i < levels; i++) {
+          const r = 0.72 - i * (0.1);
+          const h = 0.48 * stretch;
+          add(makeCylinder(r * 0.9, r, h, 6 + detail * 2), translateMat(0, -0.9 + i * h * 0.82, 0));
+        }
+        add(makeCylinder(0.0, 0.42, 0.9 * stretch, 6), translateMat(0, -0.9 + levels * 0.4 + 0.3, 0));
+      } else if (shape === 'ring') {
+        add(makeTorus(0.95, 0.26, 14 + detail * 2, 16 + detail * 2), rotXMat(Math.PI / 2));
+        add(makeBox(0.35, 0.7 * stretch, 0.35), translateMat(0, -1.0, 0));
+        if (detail >= 3) add(makeSphere(0.35, 10), translateMat(0, 0.95, 0));
+      }
+
+      return mergeParts(parts);
+    }
+
+    function hexToRgb(hex) {
+      const h = String(hex || '#6366f1').replace('#','');
+      const full = h.length === 3 ? h.split('').map(c=>c+c).join('') : h;
+      const n = parseInt(full, 16);
+      if (isNaN(n)) return [0.39, 0.4, 0.95];
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+
+    function rebuild3DMesh() {
+      if (!gl || !prog) return;
+      const geo = buildModelGeometry(state.profile.model);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(geo.pos), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(geo.norm), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(geo.idx), gl.STATIC_DRAW);
+      vertCount = geo.idx.length;
+
+      const edges = [];
+      for (let i = 0; i < geo.idx.length; i += 3) {
+        edges.push(geo.idx[i], geo.idx[i+1], geo.idx[i+1], geo.idx[i+2], geo.idx[i+2], geo.idx[i]);
+      }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, edgeBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(edges), gl.STATIC_DRAW);
+      edgeCount = edges.length;
+    }
+
+    function draw3DFrame(now) {
+      if (!gl || !prog) return;
+      const t = (now || 0) / 1000;
+      const m = state.profile.model;
+      const w = glCanvas.width, h = glCanvas.height;
+      if (!w || !h) return;
+
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(prog);
+
+      if (m.autoRotate && !dragging) yaw += 0.008;
+
+      const proj = mat4Perspective(Math.PI / 4, w / Math.max(1, h), 0.1, 50);
+      const eye = [
+        Math.sin(yaw) * distance,
+        1.25 + Math.sin(pitch) * 1.4,
+        Math.cos(yaw) * distance
+      ];
+      const view = mat4LookAt(eye, [0, 0.1, 0], [0, 1, 0]);
+      const scale = Number(m.scale) || 1;
+      const model = mat4Scale(scale, scale, scale);
+
+      const L = gl.__locs;
+      gl.uniformMatrix4fv(L.uProj, false, proj);
+      gl.uniformMatrix4fv(L.uView, false, view);
+      gl.uniformMatrix4fv(L.uModel, false, model);
+      gl.uniformMatrix3fv(L.uNormalMat, false, mat3NormalFromMat4(model));
+      gl.uniform3fv(L.uColorA, hexToRgb(m.colorA));
+      gl.uniform3fv(L.uColorB, hexToRgb(m.colorB));
+      gl.uniform1f(L.uMetal, Number(m.metal) || 0);
+      gl.uniform1f(L.uWire, m.wireframe ? 1 : 0);
+      gl.uniform1f(L.uTime, t);
+
+      gl.enableVertexAttribArray(L.aPos);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertBuf);
+      gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(L.aNorm);
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.vertexAttribPointer(L.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+      if (m.wireframe) {
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, edgeBuf);
+        gl.drawElements(gl.LINES, edgeCount, gl.UNSIGNED_SHORT, 0);
+      } else {
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuf);
+        gl.drawElements(gl.TRIANGLES, vertCount, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
+    function start3DLoop() {
+      if (!gl || raf3d) return;
+      function loop(now) {
+        draw3DFrame(now);
+        raf3d = requestAnimationFrame(loop);
+      }
+      raf3d = requestAnimationFrame(loop);
+    }
+
+    function setup3DControls() {
+      const presetGrid = document.getElementById('presetGrid');
+      presetGrid.innerHTML = '';
+      MODEL_SHAPES.forEach(sh => {
+        const b = document.createElement('button');
+        b.className = 'preset-btn' + (state.profile.model.shape === sh.id ? ' active' : '');
+        b.innerHTML = `<span class="p-ico">${sh.ico}</span><span>${sh.name}</span>`;
+        b.onclick = () => {
+          state.profile.model.shape = sh.id;
+          saveState(); rebuild3DMesh();
+          [...presetGrid.children].forEach(c => c.classList.remove('active'));
+          b.classList.add('active');
+        };
+        presetGrid.appendChild(b);
+      });
+
+      const sScale = document.getElementById('sScale');
+      const sStretch = document.getElementById('sStretch');
+      const sDetail = document.getElementById('sDetail');
+      const sMetal = document.getElementById('sMetal');
+
+      sScale.value = state.profile.model.scale;
+      sStretch.value = state.profile.model.stretch;
+      sDetail.value = state.profile.model.detail;
+      sMetal.value = state.profile.model.metal;
+
+      document.getElementById('vScale').textContent = Number(sScale.value).toFixed(1);
+      document.getElementById('vStretch').textContent = Number(sStretch.value).toFixed(1);
+      document.getElementById('vDetail').textContent = sDetail.value;
+      document.getElementById('vMetal').textContent = Number(sMetal.value).toFixed(2);
+
+      sScale.oninput = () => { state.profile.model.scale = Number(sScale.value); document.getElementById('vScale').textContent = Number(sScale.value).toFixed(1); };
+      sStretch.oninput = () => { state.profile.model.stretch = Number(sStretch.value); document.getElementById('vStretch').textContent = Number(sStretch.value).toFixed(1); };
+      sStretch.onchange = () => { saveState(); rebuild3DMesh(); };
+      sDetail.oninput = () => { state.profile.model.detail = Number(sDetail.value); document.getElementById('vDetail').textContent = sDetail.value; };
+      sDetail.onchange = () => { saveState(); rebuild3DMesh(); };
+      sMetal.oninput = () => { state.profile.model.metal = Number(sMetal.value); document.getElementById('vMetal').textContent = Number(sMetal.value).toFixed(2); };
+      [sScale, sMetal].forEach(el => el.onchange = saveState);
+
+      const cA = document.getElementById('colorsA');
+      const cB = document.getElementById('colorsB');
+      cA.innerHTML = ''; cB.innerHTML = '';
+      COLORS.forEach(col => {
+        const dA = document.createElement('div');
+        dA.className = 'color-dot' + (col === state.profile.model.colorA ? ' sel' : '');
+        dA.style.background = col;
+        dA.onclick = () => {
+          state.profile.model.colorA = col; saveState();
+          [...cA.children].forEach(x => x.classList.remove('sel')); dA.classList.add('sel');
+        };
+        cA.appendChild(dA);
+
+        const dB = document.createElement('div');
+        dB.className = 'color-dot' + (col === state.profile.model.colorB ? ' sel' : '');
+        dB.style.background = col;
+        dB.onclick = () => {
+          state.profile.model.colorB = col; saveState();
+          [...cB.children].forEach(x => x.classList.remove('sel')); dB.classList.add('sel');
+        };
+        cB.appendChild(dB);
+      });
+
+      const wireBtn = document.getElementById('toggleWireBtn');
+      const rotBtn = document.getElementById('toggleRotBtn');
+      wireBtn.textContent = 'Сетка: ' + (state.profile.model.wireframe ? 'вкл' : 'выкл');
+      rotBtn.textContent = 'Вращение: ' + (state.profile.model.autoRotate ? 'вкл' : 'выкл');
+
+      wireBtn.onclick = () => {
+        state.profile.model.wireframe = !state.profile.model.wireframe;
+        wireBtn.textContent = 'Сетка: ' + (state.profile.model.wireframe ? 'вкл' : 'выкл');
+        saveState();
+      };
+      rotBtn.onclick = () => {
+        state.profile.model.autoRotate = !state.profile.model.autoRotate;
+        rotBtn.textContent = 'Вращение: ' + (state.profile.model.autoRotate ? 'вкл' : 'выкл');
+        saveState();
+      };
+
+      document.getElementById('save3dBtn').onclick = () => {
+        saveState();
+        toast('3D-модель сохранена в профиль');
+      };
+    }
+
+    function renderStats() {
+      const active = state.habits.filter(h => !h.archived);
+      const t = todayStr();
+      const totalDoneAll = state.habits.reduce((s, h) => s + (h.done ? h.done.length : 0), 0);
+      const bestStreak = state.habits.reduce((mx, h) => Math.max(mx, streak(h)), 0);
+      const doneToday = active.filter(h => (h.done || []).includes(t)).length;
+
+      document.getElementById('statCards').innerHTML = `
+        <div class="stat-card"><div class="num">${active.length}</div><div class="lbl">Активных привычек</div></div>
+        <div class="stat-card"><div class="num">${totalDoneAll}</div><div class="lbl">Всего выполнений</div></div>
+        <div class="stat-card"><div class="num">${bestStreak}</div><div class="lbl">Лучшая серия (дн.)</div></div>
+        <div class="stat-card"><div class="num">${doneToday}</div><div class="lbl">Сделано сегодня</div></div>
+      `;
+
+      const chart = document.getElementById('weekChart');
+      chart.innerHTML = '';
+      const week = weekKeys();
+      const counts = week.map(k => state.habits.filter(h => (h.done || []).includes(k)).length);
+      const maxVal = Math.max(1, ...counts);
+
+      week.forEach((k, i) => {
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        const pct = Math.round(counts[i] / maxVal * 100);
+        col.innerHTML = `
+          <div class="bar-val">${counts[i]}</div>
+          <div class="bar" style="height:${Math.max(4, pct)}%"></div>
+          <div class="bar-lbl">${DAYS[i]}</div>
+        `;
+        chart.appendChild(col);
+      });
+
+      const leader = document.getElementById('leaderList');
+      const sorted = state.habits.slice().sort((a, b) => streak(b) - streak(a) || (b.done?.length || 0) - (a.done?.length || 0));
+      if (!sorted.length) leader.innerHTML = '<div style="font-size:13px;color:var(--muted);">Пока нет данных.</div>';
+      else {
+        leader.innerHTML = sorted.slice(0, 10).map(h => `
+          <div class="leader-item">
+            <span>${escapeHtml(h.emoji || '🎯')} ${escapeHtml(h.name || '')}</span>
+            <span style="color:var(--muted);font-size:13px;">🔥 ${streak(h)} дн. · всего ${h.done?.length || 0}</span>
+          </div>
+        `).join('');
+      }
+
+      const badges = [
+        { name: 'Первый шаг', icon: '🌱', ok: totalDoneAll >= 1 },
+        { name: '10 отметок', icon: '⭐', ok: totalDoneAll >= 10 },
+        { name: '50 отметок', icon: '🏅', ok: totalDoneAll >= 50 },
+        { name: 'Серия 3 дня', icon: '🔥', ok: bestStreak >= 3 },
+        { name: 'Неделя подряд', icon: '⚡', ok: bestStreak >= 7 },
+        { name: '14 дней подряд', icon: '💎', ok: bestStreak >= 14 },
+        { name: '30 дней подряд', icon: '👑', ok: bestStreak >= 30 },
+      ];
+      document.getElementById('badgesList').innerHTML = badges.map(b => `
+        <div class="badge" style="padding:8px 12px;font-size:13px;opacity:${b.ok ? 1 : .4};border-color:${b.ok ? 'var(--ok)' : 'var(--border)'};">
+          ${b.icon} ${b.name}
+        </div>
+      `).join('');
+    }
+
+    function renderJournal() {
+      const list = document.getElementById('journalList');
+      list.innerHTML = '';
+      const all = [];
+      (state.journal || []).forEach(j => all.push({ ...j, source: 'Дневник' }));
+      state.habits.forEach(h => {
+        (h.comments || []).forEach(c => all.push({ ...c, source: `${h.emoji || '🎯'} ${h.name || ''}` }));
+      });
+      all.sort((a, b) => {
+        const ta = new Date(a.date).getTime() || 0;
+        const tb = new Date(b.date).getTime() || 0;
+        return tb - ta;
+      });
+      if (!all.length) {
+        list.innerHTML = `<div class="empty">Записей пока нет. Напиши что-нибудь выше.</div>`;
+        return;
+      }
+      all.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'journal-item';
+        el.innerHTML = `
+          <span class="tag">${escapeHtml(item.source)}</span>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${formatDateTime(item.date)}</div>
+          <div class="comment-text">${escapeHtml(item.text)}</div>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    document.getElementById('addGlobalJournalBtn').onclick = () => {
+      const input = document.getElementById('globalJournalInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.journal = state.journal || [];
+      state.journal.push({ id: 'j_' + Date.now(), date: new Date().toISOString(), text });
+      input.value = '';
+      saveState(); renderJournal();
+      toast('Запись добавлена');
+    };
+    document.getElementById('globalJournalInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) document.getElementById('addGlobalJournalBtn').click();
+    });
+
+    document.getElementById('themeBtn').onclick = () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      saveState(); applyTheme();
+    };
+    document.getElementById('quickThemeBtn').onclick = () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      saveState(); applyTheme();
+    };
+
+    document.getElementById('resetTodayBtn').onclick = () => {
+      if (!confirm('Снять все отметки за сегодня?')) return;
+      const t = todayStr();
+      state.habits.forEach(h => { h.done = (h.done || []).filter(k => k !== t); });
+      saveState(); renderAll();
+      toast('Отметки за сегодня сброшены');
+    };
+    document.getElementById('resetWeekBtn').onclick = () => {
+      if (!confirm('Сбросить все отметки за эту неделю?')) return;
+      const week = weekKeys();
+      state.habits.forEach(h => { h.done = (h.done || []).filter(k => !week.includes(k)); });
+      saveState(); renderAll();
+      toast('Неделя сброшена');
+    };
+    document.getElementById('clearAllBtn').onclick = () => {
+      if (!confirm('Удалить ВСЕ данные?')) return;
+      state = defaultState(); saveState(); applyTheme(); applyProfileUI();
+      setup3DControls(); rebuild3DMesh(); renderAll();
+      toast('Все данные удалены');
+    };
+    document.getElementById('exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hanstvo54-backup-${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast('Резервная копия скачана');
+    };
+    document.getElementById('importBtn').onclick = () => document.getElementById('fileInput').click();
+    document.getElementById('fileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const def = defaultState();
+          if (Array.isArray(data)) {
+            state = { ...def, habits: data.map(normalizeHabit) };
+          } else if (data && Array.isArray(data.habits)) {
+            state = {
+              ...def,
+              ...data,
+              profile: { ...def.profile, ...(data.profile || {}), model: { ...def.profile.model, ...(data.profile?.model || {}) } },
+              habits: data.habits.map(normalizeHabit),
+              journal: Array.isArray(data.journal) ? data.journal : []
+            };
+          } else throw new Error('bad');
+          saveState(); applyTheme(); applyProfileUI(); setup3DControls(); rebuild3DMesh(); renderAll();
+          toast('Данные загружены');
+        } catch { toast('Ошибка файла'); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    let modalDownOnBg = false;
+    document.getElementById('modalBg').addEventListener('mousedown', e => {
+      modalDownOnBg = e.target.id === 'modalBg';
+    });
+    document.getElementById('modalBg').addEventListener('mouseup', e => {
+      if (modalDownOnBg && e.target.id === 'modalBg') e.target.classList.remove('open');
+      modalDownOnBg = false;
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('modalBg').classList.remove('open');
+    });
+
+    let confettiRunning = false;
+    function burstConfetti() {
+      if (confettiRunning) return;
+      confettiRunning = true;
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 70 }, () => ({
+        x: window.innerWidth / 2 + (Math.random() - .5) * 200,
+        y: window.innerHeight * 0.35,
+        vx: (Math.random() - .5) * 8,
+        vy: -Math.random() * 9 - 2,
+        size: Math.random() * 7 + 4,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        rot: Math.random() * 360,
+        vr: (Math.random() - .5) * 12,
+        life: 0
+      }));
+      let frame = 0;
+      function anim() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach(p => {
+          p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+          if (p.life < 90 && p.y < canvas.height + 20) {
+            alive = true;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (alive && frame < 120) requestAnimationFrame(anim);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); confettiRunning = false; }
+      }
+      anim();
+    }
+
+    function renderAll() {
+      renderHero();
+      renderHabits();
+      if (document.getElementById('view-stats').classList.contains('active')) renderStats();
+      if (document.getElementById('view-journal').classList.contains('active')) renderJournal();
+    }
+
+    // Старт
+    applyTheme();
+    applyProfileUI();
+    setup3DControls();
+    renderAll();
+    init3D();
   </script>
 </body>
 </html>
