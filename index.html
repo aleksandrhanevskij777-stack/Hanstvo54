@@ -48,13 +48,33 @@
     html, body {
       margin: 0; padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, var(--bg2), var(--bg));
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      transition: background .3s, color .3s;
-      padding-bottom: 92px;
+      transition: background .5s, color .3s;
+      padding-bottom: 100px;
+      overflow-x: hidden;
     }
-    .app { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    /* ===== ФОН: СЕЗОНЫ И ПРАЗДНИКИ ===== */
+    #bgScene {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      transition: background .6s;
+    }
+    #bgGradient, #bgGlow {
+      position: absolute; inset: 0;
+      transition: background .6s, opacity .6s;
+    }
+    #bgGlow { mix-blend-mode: screen; }
+    #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .app, nav.bottom, .modal-bg, .toast-wrap, canvas.confetti { position: relative; z-index: 1; }
+    nav.bottom { z-index: 50; }
+    .modal-bg { z-index: 100; }
+    canvas.confetti { z-index: 150; }
+    .toast-wrap { z-index: 200; }
+
+    .app { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
 
     header.top {
       display: flex; align-items: center; justify-content: space-between;
@@ -89,7 +109,7 @@
       background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(139,92,246,.08));
       border: 1px solid var(--border); border-radius: 22px; padding: 14px;
       display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow); backdrop-filter: blur(10px);
     }
     .ring {
       width: 76px; height: 76px; border-radius: 50%;
@@ -106,6 +126,12 @@
     .hero-info h2 { margin: 0 0 3px; font-size: 16px; }
     .hero-info p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
     .quote { font-size: 12px; color: var(--muted); margin-top: 5px; font-style: italic; }
+    .season-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; padding: 2px 7px; border-radius: 99px;
+      background: var(--card2); border: 1px solid var(--border);
+      color: var(--muted); margin-top: 6px;
+    }
 
     .view { display: none; animation: fadeIn .22s ease; }
     .view.active { display: block; }
@@ -114,6 +140,7 @@
     .add-panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
     }
     .add-row { display: flex; gap: 8px; }
     .add-row input[type="text"] {
@@ -144,10 +171,22 @@
       background: var(--card); color: var(--text); font-size: 14px; outline: none;
     }
 
+    .quick-templates {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .tpl-btn {
+      padding: 7px 10px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      backdrop-filter: blur(10px);
+    }
+    .tpl-btn:active { transform: scale(.95); }
+
     .habit {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
       border-left: 5px solid var(--hcolor, var(--accent));
+      backdrop-filter: blur(10px);
     }
     .habit-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .habit-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -265,7 +304,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; text-align: center;
+      padding: 14px; text-align: center; backdrop-filter: blur(10px);
     }
     .stat-card .num {
       font-size: 24px; font-weight: 800;
@@ -275,7 +314,7 @@
     .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px; margin-bottom: 14px;
+      padding: 14px; margin-bottom: 14px; backdrop-filter: blur(10px);
     }
     .panel h3 { margin: 0 0 10px; font-size: 15px; }
     .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 10px; }
@@ -296,7 +335,7 @@
     /* Journal */
     .journal-item {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; margin-bottom: 10px;
+      padding: 12px; margin-bottom: 10px; backdrop-filter: blur(10px);
     }
     .journal-item .tag {
       display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
@@ -381,6 +420,12 @@
   </style>
 </head>
 <body>
+  <div id="bgScene" aria-hidden="true">
+    <div id="bgGradient"></div>
+    <div id="bgGlow"></div>
+    <canvas id="bgCanvas"></canvas>
+  </div>
+
   <div class="toast-wrap" id="toasts"></div>
   <canvas class="confetti" id="confetti"></canvas>
 
@@ -409,6 +454,7 @@
         <h2 id="heroTitle">Привет! Готов к дню?</h2>
         <p id="heroSub">Отмечай привычки, пиши заметки и настраивай 3D-тотем.</p>
         <div class="quote" id="quoteText"></div>
+        <div class="season-badge" id="seasonBadge">🎨 Сезон</div>
       </div>
     </div>
 
@@ -422,6 +468,8 @@
         </div>
       </div>
 
+      <div class="quick-templates" id="quickTemplates"></div>
+
       <div class="search-row">
         <input type="text" id="searchInput" placeholder="Поиск по привычкам...">
         <button class="btn ghost small" id="toggleArchivedBtn">Архив</button>
@@ -430,7 +478,7 @@
       <div id="list"></div>
     </section>
 
-    <!-- ВКЛАДКА: 3D СТУДИЯ И АВАТАРКИ -->
+    <!-- ВКЛАДКА: 3D СТУДИЯ -->
     <section class="view" id="view-3d">
       <div class="panel">
         <h3>3D-моделирование и 3D-аватар</h3>
@@ -523,6 +571,20 @@
           </div>
           <button class="btn ghost small" id="themeBtn">Светлая</button>
         </div>
+        <div class="setting-row">
+          <div>
+            <div>Фон: сезон и праздники</div>
+            <div class="desc">Автоматически по дате или выбрать вручную</div>
+          </div>
+          <select id="seasonSelect" style="max-width:160px;padding:8px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);font-size:13px;">
+            <option value="auto">Авто (по дате)</option>
+            <option value="spring">Весна</option>
+            <option value="summer">Лето</option>
+            <option value="autumn">Осень</option>
+            <option value="winter">Зима</option>
+            <option value="holiday">Праздник</option>
+          </select>
+        </div>
       </div>
 
       <div class="panel">
@@ -589,6 +651,15 @@
       { id: 'ring', name: 'Кольцо', ico: '⭕' },
     ];
 
+    const QUICK_TEMPLATES = [
+      { emoji: '💧', name: 'Пить воду' },
+      { emoji: '🏃', name: 'Зарядка' },
+      { emoji: '📚', name: 'Чтение' },
+      { emoji: '🧘', name: 'Медитация' },
+      { emoji: '😴', name: 'Сон 8 часов' },
+      { emoji: '🥗', name: 'Правильное питание' },
+    ];
+
     const QUOTES = [
       'Маленькие шаги каждый день дают большие результаты.',
       'Дисциплина сильнее мотивации.',
@@ -619,6 +690,7 @@
         habits: [],
         journal: [],
         theme: 'dark',
+        season: 'auto',
         createdAt: new Date().toISOString()
       };
     }
@@ -739,7 +811,286 @@
       document.getElementById('profileNameSub').textContent = p.name || 'Ханство 54';
     }
 
-    // Вкладки
+    // =========================================================
+    // ФОН: СЕЗОНЫ И ПРАЗДНИКИ
+    // =========================================================
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgParticles = [];
+    let bgMode = 'winter';
+    let bgRaf = null;
+    let bgLast = 0;
+
+    function resizeBg() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgCanvas.width = Math.floor(window.innerWidth * dpr);
+      bgCanvas.height = Math.floor(window.innerHeight * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    function detectHoliday(d) {
+      const m = d.getMonth() + 1, day = d.getDate();
+      if ((m === 12 && day >= 31) || (m === 1 && day <= 7)) return { id: 'newyear', label: '🎄 Новый год', emoji: '❄️' };
+      if (m === 1 && day === 7) return { id: 'christmas', label: '✨ Рождество', emoji: '⭐' };
+      if (m === 2 && day === 14) return { id: 'valentine', label: '💗 14 февраля', emoji: '💗' };
+      if (m === 2 && day === 23) return { id: 'defender', label: '🛡️ 23 февраля', emoji: '🛡️' };
+      if (m === 3 && day === 8) return { id: 'women', label: '🌷 8 марта', emoji: '🌷' };
+      if (m === 5 && day === 1) return { id: 'may', label: '🌿 1 мая', emoji: '🌿' };
+      if (m === 5 && day === 9) return { id: 'victory', label: '🎗️ 9 мая', emoji: '🎗️' };
+      if (m === 6 && day === 12) return { id: 'russia', label: '🇷🇺 День России', emoji: '🇷🇺' };
+      if (m === 10 && day === 31) return { id: 'halloween', label: '🎃 Хэллоуин', emoji: '🎃' };
+      if (m === 11 && day === 4) return { id: 'unity', label: '🤝 День единства', emoji: '🤝' };
+      return null;
+    }
+
+    function detectSeason(d) {
+      const m = d.getMonth() + 1;
+      if (m >= 3 && m <= 5) return 'spring';
+      if (m >= 6 && m <= 8) return 'summer';
+      if (m >= 9 && m <= 11) return 'autumn';
+      return 'winter';
+    }
+
+    const BG_THEMES = {
+      spring: {
+        grad: 'linear-gradient(160deg, #1b1230 0%, #2a1846 40%, #3b1f5c 100%)',
+        lightGrad: 'linear-gradient(160deg, #fdeef7 0%, #fce7f3 40%, #e0f2fe 100%)',
+        glow: 'radial-gradient(circle at 20% 20%, rgba(244,114,182,.35), transparent 55%), radial-gradient(circle at 80% 70%, rgba(167,139,250,.3), transparent 55%)',
+        particle: 'petal',
+        colors: ['#f9a8d4', '#fbcfe8', '#c4b5fd', '#fda4af']
+      },
+      summer: {
+        grad: 'linear-gradient(160deg, #062c3f 0%, #0b4a5e 45%, #0e7490 100%)',
+        lightGrad: 'linear-gradient(160deg, #e0f7ff 0%, #fef9c3 50%, #d1fae5 100%)',
+        glow: 'radial-gradient(circle at 70% 15%, rgba(56,189,248,.35), transparent 55%), radial-gradient(circle at 15% 80%, rgba(250,204,21,.28), transparent 55%)',
+        particle: 'firefly',
+        colors: ['#fde047', '#67e8f9', '#a7f3d0']
+      },
+      autumn: {
+        grad: 'linear-gradient(160deg, #2a1408 0%, #3f1d0c 45%, #5b2a0f 100%)',
+        lightGrad: 'linear-gradient(160deg, #fff7ed 0%, #ffedd5 50%, #fef3c7 100%)',
+        glow: 'radial-gradient(circle at 25% 25%, rgba(249,115,22,.35), transparent 55%), radial-gradient(circle at 80% 75%, rgba(234,179,8,.28), transparent 55%)',
+        particle: 'leaf',
+        colors: ['#fb923c', '#f59e0b', '#dc2626', '#facc15']
+      },
+      winter: {
+        grad: 'linear-gradient(160deg, #0b1120 0%, #14213d 45%, #1e3a5f 100%)',
+        lightGrad: 'linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 50%, #f1f5f9 100%)',
+        glow: 'radial-gradient(circle at 30% 20%, rgba(147,197,253,.35), transparent 55%), radial-gradient(circle at 75% 80%, rgba(196,181,253,.28), transparent 55%)',
+        particle: 'snow',
+        colors: ['#ffffff', '#bae6fd', '#e0e7ff']
+      },
+      newyear: {
+        grad: 'linear-gradient(160deg, #06121f 0%, #0b1f3a 45%, #123152 100%)',
+        lightGrad: 'linear-gradient(160deg, #eef9ff 0%, #dbeafe 50%, #fef3c7 100%)',
+        glow: 'radial-gradient(circle at 30% 25%, rgba(250,204,21,.4), transparent 55%), radial-gradient(circle at 75% 75%, rgba(56,189,248,.35), transparent 55%)',
+        particle: 'snow',
+        colors: ['#fef08a', '#fde047', '#ffffff', '#93c5fd']
+      },
+      valentine: {
+        grad: 'linear-gradient(160deg, #2a0a1a 0%, #4a1030 45%, #6b1a45 100%)',
+        lightGrad: 'linear-gradient(160deg, #fff1f2 0%, #ffe4e6 50%, #fbcfe8 100%)',
+        glow: 'radial-gradient(circle at 30% 25%, rgba(244,63,94,.4), transparent 55%), radial-gradient(circle at 75% 75%, rgba(236,72,153,.32), transparent 55%)',
+        particle: 'heart',
+        colors: ['#fb7185', '#f472b6', '#fda4af', '#f9a8d4']
+      },
+      halloween: {
+        grad: 'linear-gradient(160deg, #12061a 0%, #1f0b2e 45%, #2b0f3f 100%)',
+        lightGrad: 'linear-gradient(160deg, #faf5ff 0%, #f3e8ff 50%, #ffedd5 100%)',
+        glow: 'radial-gradient(circle at 30% 25%, rgba(249,115,22,.4), transparent 55%), radial-gradient(circle at 75% 75%, rgba(168,85,247,.35), transparent 55%)',
+        particle: 'ember',
+        colors: ['#fb923c', '#f97316', '#a855f7', '#fde047']
+      },
+      russia: {
+        grad: 'linear-gradient(160deg, #0b1120 0%, #1a2238 45%, #2a1a2e 100%)',
+        lightGrad: 'linear-gradient(160deg, #f8fafc 0%, #e0f2fe 35%, #fee2e2 70%, #eff6ff 100%)',
+        glow: 'radial-gradient(circle at 30% 25%, rgba(59,130,246,.32), transparent 55%), radial-gradient(circle at 70% 75%, rgba(239,68,68,.28), transparent 55%)',
+        particle: 'star',
+        colors: ['#ffffff', '#60a5fa', '#f87171', '#fbbf24']
+      },
+      defaultHoliday: {
+        grad: 'linear-gradient(160deg, #1a1030 0%, #2b1a4a 45%, #3d2360 100%)',
+        lightGrad: 'linear-gradient(160deg, #faf5ff 0%, #f3e8ff 50%, #fef3c7 100%)',
+        glow: 'radial-gradient(circle at 30% 25%, rgba(250,204,21,.35), transparent 55%), radial-gradient(circle at 75% 75%, rgba(168,85,247,.32), transparent 55%)',
+        particle: 'star',
+        colors: ['#fde047', '#c084fc', '#f472b6', '#93c5fd']
+      }
+    };
+
+    function resolveBgTheme() {
+      const now = new Date();
+      const mode = state.season || 'auto';
+      if (mode === 'auto') {
+        const h = detectHoliday(now);
+        if (h) return { key: h.id, theme: BG_THEMES[h.id] || BG_THEMES.defaultHoliday, label: h.label };
+        const s = detectSeason(now);
+        return { key: s, theme: BG_THEMES[s], label: seasonLabel(s) };
+      }
+      if (mode === 'holiday') {
+        const h = detectHoliday(now);
+        if (h) return { key: h.id, theme: BG_THEMES[h.id] || BG_THEMES.defaultHoliday, label: h.label };
+        return { key: 'defaultHoliday', theme: BG_THEMES.defaultHoliday, label: '🎉 Праздник' };
+      }
+      return { key: mode, theme: BG_THEMES[mode], label: seasonLabel(mode) };
+    }
+
+    function seasonLabel(s) {
+      return { spring: '🌸 Весна', summer: '☀️ Лето', autumn: '🍂 Осень', winter: '❄️ Зима' }[s] || '🎨 Сезон';
+    }
+
+    function applySeasonBackground() {
+      const { key, theme, label } = resolveBgTheme();
+      bgMode = key;
+      const isLight = state.theme === 'light';
+      document.getElementById('bgGradient').style.background = isLight ? theme.lightGrad : theme.grad;
+      document.getElementById('bgGlow').style.background = theme.glow;
+      document.getElementById('seasonBadge').textContent = label;
+      spawnParticles(theme.particle, theme.colors);
+    }
+
+    function spawnParticles(type, colors) {
+      bgParticles = [];
+      const count = window.innerWidth < 500 ? 26 : 40;
+      for (let i = 0; i < count; i++) {
+        bgParticles.push(createParticle(type, colors, true));
+      }
+      if (!bgRaf) {
+        bgLast = performance.now();
+        bgRaf = requestAnimationFrame(bgLoop);
+      }
+    }
+
+    function createParticle(type, colors, initial) {
+      const W = window.innerWidth, H = window.innerHeight;
+      const base = {
+        type,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: 4 + Math.random() * 8,
+        life: 0,
+        maxLife: 300 + Math.random() * 400,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.02,
+        alpha: 0.5 + Math.random() * 0.5
+      };
+      if (type === 'snow') {
+        return { ...base, x: Math.random() * W, y: initial ? Math.random() * H : -10, vx: (Math.random() - 0.5) * 0.6, vy: 0.4 + Math.random() * 1.2, size: 2 + Math.random() * 4 };
+      }
+      if (type === 'petal') {
+        return { ...base, x: Math.random() * W, y: initial ? Math.random() * H : -10, vx: -0.6 + Math.random() * 1.2, vy: 0.5 + Math.random() * 1.0, size: 5 + Math.random() * 5 };
+      }
+      if (type === 'leaf') {
+        return { ...base, x: Math.random() * W, y: initial ? Math.random() * H : -10, vx: -0.8 + Math.random() * 1.6, vy: 0.7 + Math.random() * 1.1, size: 6 + Math.random() * 6 };
+      }
+      if (type === 'firefly') {
+        return { ...base, x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.8, vy: (Math.random() - 0.5) * 0.8, size: 2 + Math.random() * 3, maxLife: 200 + Math.random() * 300 };
+      }
+      if (type === 'heart') {
+        return { ...base, x: Math.random() * W, y: initial ? Math.random() * H : -10, vx: -0.4 + Math.random() * 0.8, vy: 0.5 + Math.random() * 0.9, size: 6 + Math.random() * 6 };
+      }
+      if (type === 'ember') {
+        return { ...base, x: Math.random() * W, y: H + 10, vx: (Math.random() - 0.5) * 0.8, vy: -(0.5 + Math.random() * 1.3), size: 2 + Math.random() * 4 };
+      }
+      // star
+      return { ...base, x: Math.random() * W, y: initial ? Math.random() * H : -10, vx: (Math.random() - 0.5) * 0.4, vy: 0.3 + Math.random() * 0.6, size: 3 + Math.random() * 5 };
+    }
+
+    function bgLoop(now) {
+      const dt = Math.min(50, now - bgLast);
+      bgLast = now;
+      const W = window.innerWidth, H = window.innerHeight;
+      bgCtx.clearRect(0, 0, W, H);
+      const colorsCache = {
+        snow: ['#ffffff', '#bae6fd', '#e0e7ff'],
+        petal: ['#f9a8d4', '#fbcfe8', '#c4b5fd', '#fda4af'],
+        leaf: ['#fb923c', '#f59e0b', '#dc2626', '#facc15'],
+        firefly: ['#fde047', '#67e8f9', '#a7f3d0'],
+        heart: ['#fb7185', '#f472b6', '#fda4af', '#f9a8d4'],
+        ember: ['#fb923c', '#f97316', '#a855f7', '#fde047'],
+        star: ['#fde047', '#c084fc', '#f472b6', '#93c5fd']
+      };
+
+      bgParticles.forEach((p, idx) => {
+        p.life += dt;
+        p.x += p.vx * dt * 0.06;
+        p.y += p.vy * dt * 0.06;
+        p.rot += p.vr * dt * 0.06;
+
+        if (p.type === 'snow' || p.type === 'petal' || p.type === 'leaf' || p.type === 'heart' || p.type === 'star') {
+          p.x += Math.sin((p.life + idx * 100) / 600) * 0.4;
+          if (p.y > H + 20) {
+            bgParticles[idx] = createParticle(p.type, colorsCache[p.type] || ['#fff'], false);
+            bgParticles[idx].life = 0;
+            return;
+          }
+        } else if (p.type === 'firefly') {
+          p.x += Math.sin((p.life + idx * 200) / 700) * 0.6;
+          p.y += Math.cos((p.life + idx * 150) / 800) * 0.6;
+          if (p.life > p.maxLife) {
+            bgParticles[idx] = createParticle(p.type, colorsCache.firefly, false);
+            bgParticles[idx].life = 0;
+            return;
+          }
+        } else if (p.type === 'ember') {
+          p.x += Math.sin((p.life + idx * 120) / 500) * 0.5;
+          if (p.y < -20) {
+            bgParticles[idx] = createParticle(p.type, colorsCache.ember, false);
+            bgParticles[idx].life = 0;
+            return;
+          }
+        }
+
+        bgCtx.save();
+        bgCtx.globalAlpha = p.alpha * (p.type === 'firefly' ? (0.4 + 0.6 * Math.abs(Math.sin(p.life / 400))) : 0.85);
+        bgCtx.translate(p.x, p.y);
+        bgCtx.rotate(p.rot);
+        bgCtx.fillStyle = p.color;
+
+        if (p.type === 'snow') {
+          bgCtx.beginPath(); bgCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2); bgCtx.fill();
+        } else if (p.type === 'petal' || p.type === 'leaf') {
+          bgCtx.beginPath();
+          bgCtx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+        } else if (p.type === 'firefly') {
+          const grd = bgCtx.createRadialGradient(0, 0, 0, 0, 0, p.size * 3);
+          grd.addColorStop(0, p.color);
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          bgCtx.fillStyle = grd;
+          bgCtx.beginPath(); bgCtx.arc(0, 0, p.size * 3, 0, Math.PI * 2); bgCtx.fill();
+        } else if (p.type === 'heart') {
+          bgCtx.beginPath();
+          const s = p.size;
+          bgCtx.moveTo(0, s * 0.3);
+          bgCtx.bezierCurveTo(-s, -s * 0.5, -s, -s * 1.2, 0, -s * 0.5);
+          bgCtx.bezierCurveTo(s, -s * 1.2, s, -s * 0.5, 0, s * 0.3);
+          bgCtx.fill();
+        } else if (p.type === 'ember') {
+          const grd = bgCtx.createRadialGradient(0, 0, 0, 0, 0, p.size);
+          grd.addColorStop(0, p.color);
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          bgCtx.fillStyle = grd;
+          bgCtx.beginPath(); bgCtx.arc(0, 0, p.size, 0, Math.PI * 2); bgCtx.fill();
+        } else { // star
+          bgCtx.beginPath();
+          const s = p.size;
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2;
+            bgCtx.lineTo(Math.cos(a) * s, Math.sin(a) * s);
+            bgCtx.lineTo(Math.cos(a + Math.PI / 4) * s * 0.35, Math.sin(a + Math.PI / 4) * s * 0.35);
+          }
+          bgCtx.closePath(); bgCtx.fill();
+        }
+        bgCtx.restore();
+      });
+
+      bgRaf = requestAnimationFrame(bgLoop);
+    }
+
+    // =========================================================
+    // ВКЛАДКИ
+    // =========================================================
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -789,6 +1140,35 @@
       document.getElementById('quoteText').textContent = '«' + QUOTES[dayIndex] + '»';
     }
 
+    function renderQuickTemplates() {
+      const wrap = document.getElementById('quickTemplates');
+      wrap.innerHTML = '';
+      QUICK_TEMPLATES.forEach(tpl => {
+        const b = document.createElement('button');
+        b.className = 'tpl-btn';
+        b.innerHTML = `<span>${tpl.emoji}</span><span>${escapeHtml(tpl.name)}</span>`;
+        b.onclick = () => {
+          const exists = state.habits.some(h => !h.archived && h.name.toLowerCase() === tpl.name.toLowerCase());
+          if (exists) { toast('Такая привычка уже есть'); return; }
+          state.habits.unshift({
+            id: 'h_' + Date.now(),
+            name: tpl.name,
+            emoji: tpl.emoji,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            shape3d: state.profile.model.shape || 'totem',
+            done: [],
+            comments: [],
+            note: '',
+            archived: false,
+            createdAt: new Date().toISOString()
+          });
+          saveState(); renderAll();
+          toast('Привычка «' + tpl.name + '» добавлена');
+        };
+        wrap.appendChild(b);
+      });
+    }
+
     function renderHabits() {
       const list = document.getElementById('list');
       list.innerHTML = '';
@@ -799,7 +1179,7 @@
         items = items.filter(h => String(h.name || '').toLowerCase().includes(q));
       }
       if (!items.length) {
-        list.innerHTML = `<div class="empty">${showArchived ? 'Архив пуст.' : 'Пока нет привычек. Добавь первую выше.'}</div>`;
+        list.innerHTML = `<div class="empty">${showArchived ? 'Архив пуст.' : 'Пока нет привычек. Добавь первую выше или выбери шаблон.'}</div>`;
         renderHero();
         return;
       }
@@ -1848,11 +2228,18 @@
 
     document.getElementById('themeBtn').onclick = () => {
       state.theme = state.theme === 'light' ? 'dark' : 'light';
-      saveState(); applyTheme();
+      saveState(); applyTheme(); applySeasonBackground();
     };
     document.getElementById('quickThemeBtn').onclick = () => {
       state.theme = state.theme === 'light' ? 'dark' : 'light';
-      saveState(); applyTheme();
+      saveState(); applyTheme(); applySeasonBackground();
+    };
+
+    document.getElementById('seasonSelect').onchange = (e) => {
+      state.season = e.target.value;
+      saveState();
+      applySeasonBackground();
+      toast('Фон: ' + e.target.options[e.target.selectedIndex].text);
     };
 
     document.getElementById('resetTodayBtn').onclick = () => {
@@ -1873,6 +2260,7 @@
       if (!confirm('Удалить ВСЕ данные?')) return;
       state = defaultState(); saveState(); applyTheme(); applyProfileUI();
       setup3DControls(); rebuild3DMesh(); renderAll();
+      applySeasonBackground();
       toast('Все данные удалены');
     };
     document.getElementById('exportBtn').onclick = () => {
@@ -1908,6 +2296,9 @@
             };
           } else throw new Error('bad');
           saveState(); applyTheme(); applyProfileUI(); setup3DControls(); rebuild3DMesh(); renderAll();
+          applySeasonBackground();
+          const ss = document.getElementById('seasonSelect');
+          if (ss) ss.value = state.season || 'auto';
           toast('Данные загружены');
         } catch { toast('Ошибка файла'); }
         e.target.value = '';
@@ -1976,8 +2367,12 @@
     applyTheme();
     applyProfileUI();
     setup3DControls();
+    renderQuickTemplates();
     renderAll();
     init3D();
+    applySeasonBackground();
+    const ss = document.getElementById('seasonSelect');
+    if (ss) ss.value = state.season || 'auto';
   </script>
 </body>
 </html>
